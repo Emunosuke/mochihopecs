@@ -57,6 +57,9 @@ button.main{background:var(--accent);color:var(--on)}
 .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #msg{font-size:12px;color:var(--sub);text-align:center;margin:0;min-height:1.4em}
 h2 label{font:inherit;color:inherit}
+#elda{grid-column:1/-1;text-align:center;font:400 20px/1.3 var(--head);letter-spacing:.15em;color:#7b2fbf}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #elda{color:#cf9bff}}
+:root[data-theme="dark"] #elda{color:#cf9bff}
 .num{white-space:nowrap}
 .num small{display:inline-block;width:2.4em;font:700 11px var(--body);color:var(--sub);text-align:left;margin-left:2px}
 #shotImg{display:block;max-width:100%;max-height:55vh;margin:8px auto 12px;border:2px solid var(--line);border-radius:12px}
@@ -132,6 +135,7 @@ main{position:absolute;top:8px;left:max(16px,env(safe-area-inset-left,0px));max-
 
 
 <section class="vitals" aria-label="HP・SAN値・SP">
+ <div id="elda" role="status" hidden>エルダイン</div>
  <div class="vital"><b>HP</b><output id="hp"></output><small>忍耐×5</small></div>
  <div class="vital"><b>SP</b><output id="mp"></output><small>知恵×5</small></div>
  <div class="vital"><b>SAN値</b><output id="san"></output><small>勇気×5</small></div>
@@ -230,6 +234,8 @@ function pool(){
 function draw(){
  Object.entries(vitals()).forEach(([id,n])=>$(id).textContent=n);
  pool();
+ // 種族補正後の能力値の合計が17を越えたら表示
+ $("elda").hidden=total().reduce((a,b)=>a+b,0)<=17;
  $("raceMod").textContent=race()?STATS.map((n,i)=>mods()[i]?n+signed(mods()[i]):"").filter(Boolean).join("  "):"選ぶと能力値に補正";
  $("stats").innerHTML=STATS.map((s,i)=>`<div class="stat"><b>${s}</b><div class="pips" role="group" aria-label="${s}">${Array.from({length:7},(_,k)=>`<button type="button" class="${k<stats[i]?"on":""}" data-s="${i}" data-v="${k+1}" aria-label="${s}を${k+1}にする" aria-pressed="${k+1===stats[i]}"></button>`).join("")}</div><span class="num">${total()[i]}<small>${mods()[i]?`(${signed(mods()[i])})`:""}</small></span></div>`).join("");
 }
