@@ -1,0 +1,349 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>TRPGキャラクターシート</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+/* PC専用。1280x750を基準に組み、ウィンドウに合わせて拡大して全面に表示 */
+:root{--bg:#c9ecc4;--bg2:#e6f7d8;--paper:#fcfffa;--field:#f0f9ec;--ink:#35523a;--sub:#587560;--line:#a9d8a4;--accent:#67bd72;--deep:#2c7a43;--on:#12301b;
+--s0:#ff9db5;--s1:#8fd9b6;--s2:#9cc4ff;--head:"Mochiy Pop One","Zen Maru Gothic",sans-serif;--body:"Zen Maru Gothic",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13261a;--bg2:#1d3524;--paper:#25402c;--field:#2f4d37;--ink:#eafbe8;--sub:#b4d3b6;--line:#4d7355;--deep:#a5e6ae;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#13261a;--bg2:#1d3524;--paper:#25402c;--field:#2f4d37;--ink:#eafbe8;--sub:#b4d3b6;--line:#4d7355;--deep:#a5e6ae;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:linear-gradient(160deg,var(--bg2),var(--bg));color:var(--ink);font-family:var(--body);font-weight:500;line-height:1.4;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));position:relative}
+main{max-width:940px;margin:auto;transform-origin:50% 0;display:grid;gap:10px}
+header{display:flex;justify-content:center;align-items:center;gap:10px}
+.mochi{width:52px;height:37px;transform-origin:50% 100%;animation:puni 3s ease-in-out infinite}
+@keyframes puni{50%{transform:scale(1.08,.9)}}
+h1{font:400 20px var(--head);margin:0;color:var(--deep)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.col{display:grid;gap:10px;min-width:0}
+section{background:var(--paper);border:3px solid var(--line);border-radius:22px;padding:8px 14px 10px;box-shadow:0 4px 0 var(--line)}
+h2{font:400 14px var(--head);color:var(--deep);margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+label{display:block;font-size:12px;font-weight:700;color:var(--sub)}
+input,textarea{width:100%;min-width:0;font:500 16px var(--body);color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:14px;padding:4px 10px}
+::placeholder{color:var(--sub);opacity:.75}
+textarea{resize:none}
+.profile{display:grid;grid-template-columns:104px 1fr;gap:12px}
+.names{display:grid;gap:4px;align-content:center;min-width:0}
+.pic{display:grid;gap:5px;justify-items:center;align-content:start}
+.drop{position:relative;width:104px;height:104px;display:grid;place-items:center;text-align:center;border:3px dashed var(--line);border-radius:22px;background:var(--field);overflow:hidden;cursor:pointer}
+.drop.over{border-color:var(--deep)}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;padding:0;border:0}
+.drop:focus-within{outline:3px solid var(--deep);outline-offset:2px}
+.traits{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding-top:3px}
+.traits label{position:relative}
+.traits label:nth-child(1){--c:#9fe39a}.traits label:nth-child(2){--c:#ff8a8a}.traits label:nth-child(3){--c:#a9e4ff}.traits label:nth-child(4){--c:#cfacf5}.traits label:nth-child(5){--c:#ffe46b}
+.traits input{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+.traits span{display:block;text-align:center;background:var(--c);border:3px solid transparent;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;padding:8px 0;font:400 14px var(--head);color:#33272b;cursor:pointer;white-space:nowrap;transition:transform .25s cubic-bezier(.3,2,.5,1)}
+.traits span:hover{transform:scale(1.06,.95)}
+.traits input:checked+span{border-color:var(--ink);transform:translateY(-3px) scale(1.07);box-shadow:0 4px 0 var(--line)}
+.traits input:focus-visible+span,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+button{font:700 13px var(--body);border:2px solid var(--accent);border-radius:99px;background:var(--paper);color:var(--deep);padding:4px 14px;cursor:pointer;box-shadow:0 3px 0 var(--line);transition:transform .15s}
+button:active{transform:translateY(2px) scale(.97);box-shadow:0 1px 0 var(--line)}
+button.main{background:var(--accent);color:var(--on)}
+.stat{display:grid;grid-template-columns:2.6em 1fr 1.4em;align-items:center;gap:8px;padding:3px 0}
+.stat:nth-child(1){--c:var(--s0)}.stat:nth-child(2){--c:var(--s1)}.stat:nth-child(3){--c:var(--s2)}
+.stat b{font:400 14px var(--head)}
+.pips{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.pips button{aspect-ratio:1;max-width:26px;width:100%;justify-self:center;border-radius:50%;background:var(--field);border:2px solid var(--line)}
+.pips button.on{background:var(--c);border-color:var(--c);box-shadow:inset 3px 3px 0 -1px #fff9;animation:pop .35s cubic-bezier(.3,2,.5,1)}
+@keyframes pop{from{transform:scale(.4)}}
+.num{text-align:right;font:400 19px var(--head);color:var(--deep)}
+.skill{display:grid;grid-template-columns:2fr 3fr;gap:2px 6px;margin-bottom:6px}.skill:last-child{margin-bottom:0}
+.skill label{grid-column:1/-1}
+.skill textarea{height:100%;min-height:36px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#msg{font-size:12px;color:var(--sub);text-align:center;margin:0;min-height:1.4em}
+h2 label{font:inherit;color:inherit}
+h2 small{font:500 11px var(--body);color:var(--sub);margin-left:8px}
+.races label:nth-child(1){--c:#ffe46b}.races label:nth-child(2){--c:#ff8a8a}.races label:nth-child(3){--c:#8fb4ff}.races label:nth-child(4){--c:#9fe39a}.races label:nth-child(5){--c:#ffb8d9}.races label:nth-child(6){--c:#c4c8cc}.races label:nth-child(7){--c:#cfacf5}.races label:nth-child(8){--c:#6f3fa8}
+.races{grid-template-columns:repeat(4,1fr);gap:5px}
+.races span{padding:2px 0;font-size:13px;border-radius:99px}
+.races label:nth-child(8) span{color:#fff}
+.skill{grid-template-columns:6.4em minmax(0,2fr) minmax(0,3fr) 5em;align-items:center}
+.skill .pts{padding-inline:6px;text-align:center;align-self:stretch}
+.pool{font:700 12px var(--body);color:var(--sub);font-variant-numeric:tabular-nums}
+.pool.over{color:#d93636}
+.skill label{grid-column:auto}
+#life .skill{grid-template-rows:1fr;align-items:stretch}
+#life .skill label{align-self:center}
+.pips button{max-width:23px;padding:0;box-shadow:none;transition:transform .15s}
+.pips button:hover{transform:scale(1.18)}
+.traits span{padding-block:5px}
+.races span{padding-block:2px}
+.stat{padding-block:1px}
+.skill{margin-bottom:4px}
+#page1{gap:9px}
+.actions button{flex:1 1 100%}
+.actions button+button{flex-basis:40%;padding-inline:4px;white-space:nowrap}
+dialog{width:min(640px,calc(100% - 32px));border:3px solid var(--line);border-radius:24px;background:var(--paper);color:var(--ink);padding:18px 22px;box-shadow:0 6px 0 var(--line)}
+dialog::backdrop{background:#0d2414a8}
+dialog h2{font-size:18px}
+dialog p{margin:6px 0;font-size:14px}
+#code{font:13px/1.5 ui-monospace,monospace;word-break:break-all}
+.check{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.check input{width:auto}
+#dmsg{min-height:1.4em;color:var(--deep);font-weight:700}
+.vitals{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-block:10px}
+.vital{display:grid;justify-items:center;background:var(--field);border:2px solid var(--line);border-radius:16px;padding:3px 0;line-height:1.25}
+.vital b{font:400 13px var(--head);color:var(--deep)}
+.vital output{font:400 24px var(--head);font-variant-numeric:tabular-nums}
+.vital small{font-size:11px;color:var(--sub)}
+main{position:absolute;top:8px;left:max(16px,env(safe-area-inset-left,0px));max-width:none;margin:0;width:1280px;height:750px;transform-origin:0 0;grid-template-rows:auto minmax(0,1fr)}
+.cols{grid-template-columns:340px minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:stretch;min-height:0;padding-bottom:5px}
+.col{display:flex;flex-direction:column;gap:11px;min-height:0}
+.profile{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding-block:14px}
+.pic{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.drop{flex:1;min-height:0;width:100%;height:auto;font-size:16px}
+.names{display:grid;gap:6px}
+#page1>section:last-child,#page2>section{flex:1;min-height:0;display:flex;flex-direction:column}
+#life{flex:1;display:flex;flex-direction:column}
+#life .skill{flex:1;grid-template-rows:auto 1fr}
+.free{display:block;flex:1;min-height:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main>
+<header>
+<svg class="mochi" viewBox="0 0 130 92" aria-hidden="true">
+<path d="M65 6C102 6 124 40 124 64C124 84 98 88 65 88S6 84 6 64C6 40 28 6 65 6Z" fill="#fffaf5" stroke="#e79ab0" stroke-width="3"/>
+<ellipse cx="32" cy="62" rx="14" ry="9" fill="#ffb3c8"/><ellipse cx="98" cy="62" rx="14" ry="9" fill="#ffb3c8"/>
+<circle cx="47" cy="50" r="4.5" fill="#6b4452"/><circle cx="83" cy="50" r="4.5" fill="#6b4452"/>
+<path d="M57 58q4 7 8 0q4 7 8 0" fill="none" stroke="#6b4452" stroke-width="3" stroke-linecap="round"/>
+</svg>
+<h1>キャラクターシート</h1>
+</header>
+<div class="cols">
+<div class="col" id="page0">
+<section class="profile">
+ <div class="pic">
+  <label class="drop" id="drop"><span id="hint">画像を<br>選ぶ</span><img id="portrait" alt="キャラクター画像" hidden><input type="file" id="file" accept="image/*"></label>
+  <button type="button" id="unpic" hidden>画像を削除</button>
+ </div>
+ <div class="names">
+  <div><label for="name">キャラクター名</label><input id="name"></div>
+  <div><label for="player">タグ</label><input id="player"></div>
+ </div>
+</section>
+
+
+<section class="vitals" aria-label="HP・SAN値・SP">
+ <div class="vital"><b>HP</b><output id="hp"></output><small>忍耐×5</small></div>
+ <div class="vital"><b>SP</b><output id="mp"></output><small>知恵×5</small></div>
+ <div class="vital"><b>SAN値</b><output id="san"></output><small>勇気×5</small></div>
+ <div class="vital"><b>不定領域</b><output id="indef"></output><small>最大SAN×0.8</small></div>
+</section>
+<section>
+ <div class="actions"><button type="button" class="main" id="saveBtn">セーブコード発行</button><button type="button" id="loadBtn">ロード</button><button type="button" id="reset">新しいキャラクター</button></div>
+ <p id="msg" role="status"></p>
+</section>
+</div>
+<div class="col" id="page1">
+<section>
+ <h2>性格 <button type="button" id="rt">ランダムで決める</button></h2>
+ <div class="traits" id="traits"></div>
+</section>
+<section>
+ <h2>種族</h2>
+ <div class="traits races" id="races"></div>
+</section>
+<section>
+ <h2><span>能力値(各7点満点)<small>丸を押すと手動で変更</small></span> <button type="button" id="roll">振り直す</button></h2>
+ <div id="stats"></div>
+</section>
+<section>
+ <h2>とくいなスキル <span class="pool" role="status"></span></h2>
+ <div id="skills"></div>
+</section>
+<section>
+ <h2>生活スキル <span class="pool"></span></h2>
+ <div id="life"></div>
+</section>
+</div>
+<div class="col" id="page2">
+<section><h2><label for="bg">キャラクターの背景</label></h2><textarea id="bg" class="free" placeholder="自由に記入"></textarea></section>
+<section><h2><label for="story">通過したストーリー</label></h2><textarea id="story" class="free" placeholder="自由に記入"></textarea></section>
+<section><h2><label for="after">後遺症</label></h2><textarea id="after" class="free" placeholder="自由に記入"></textarea></section>
+</div>
+</div>
+</main>
+<dialog id="dlg" aria-labelledby="dtitle">
+ <h2 id="dtitle"></h2>
+ <p id="dnote"></p>
+ <label class="check" id="dimgRow"><input type="checkbox" id="dimg"> キャラクター画像も含める(コードがとても長くなります)</label>
+ <textarea id="code" rows="8" spellcheck="false" aria-label="セーブコード"></textarea>
+ <p id="dmsg" role="status"></p>
+ <div class="actions"><button type="button" class="main" id="dgo"></button><button type="button" id="dclose">閉じる</button></div>
+</dialog>
+<script>
+const RACES=["妖精","獣人","エルフ","精霊","幽霊","竜族","魔女","ミスティック"];
+const TRAITS=["純粋","狂気","冷静","憂鬱","活発"],STATS=["勇気","忍耐","知恵"],KEY="trpg-sheet";
+const $=id=>document.getElementById(id);
+const d=n=>Math.floor(Math.random()*n);
+const roll=()=>STATS.map(()=>d(7)+1);
+$("traits").innerHTML=TRAITS.map((t,i)=>`<label><input type="radio" name="trait" id="t${i}" value="${t}"><span>${t}</span></label>`).join("");
+$("races").innerHTML=RACES.map((t,i)=>`<label><input type="radio" name="race" id="r${i}" value="${t}"><span>${t}</span></label>`).join("");
+const skill=(id,title)=>`<div class="skill"><label for="${id}n">${title}</label><input id="${id}n" placeholder="スキル名"><textarea id="${id}d" rows="1" placeholder="効果・説明" aria-label="${title}の説明"></textarea><input type="number" class="pts" id="${id}p" min="0" step="1" inputmode="numeric" placeholder="技能値" aria-label="${title}の技能値"></div>`;
+$("skills").innerHTML=skill("low","低学年スキル")+skill("high","高学年スキル");
+$("life").innerHTML=[1,2,3].map(i=>skill("life"+i,"生活スキル "+i)).join("");
+const fields=[...document.querySelectorAll("main input:not([type=radio]):not([type=file]),main textarea:not(#out)")];
+let stats=roll(),img="";
+function showImg(){
+ const p=$("portrait");
+ if(img)p.src=img;else p.removeAttribute("src");
+ p.hidden=!img;$("hint").hidden=!!img;$("unpic").hidden=!img;
+}
+// stats は [勇気, 忍耐, 知恵] の順
+function vitals(){
+ const [courage,endure,wisdom]=stats;
+ return {hp:endure*5,san:courage*5,mp:wisdom*5,indef:courage*5*4/5};
+}
+// 技能値の合計上限 = (勇気+忍耐+知恵)×20
+const ptsInputs=()=>[...document.querySelectorAll(".pts")];
+const poolMax=()=>stats.reduce((a,b)=>a+b,0)*20;
+const used=()=>ptsInputs().reduce((a,e)=>a+(Number(e.value)||0),0);
+function pool(){
+ const left=poolMax()-used();
+ document.querySelectorAll(".pool").forEach(e=>{
+  e.textContent=left<0?`技能値が${-left}超過しています(上限${poolMax()})`:`技能値 残り ${left} / ${poolMax()}`;
+  e.classList.toggle("over",left<0);
+ });
+}
+function draw(){
+ Object.entries(vitals()).forEach(([id,n])=>$(id).textContent=n);
+ pool();
+ $("stats").innerHTML=STATS.map((s,i)=>`<div class="stat"><b>${s}</b><div class="pips" role="group" aria-label="${s}">${Array.from({length:7},(_,k)=>`<button type="button" class="${k<stats[i]?"on":""}" data-s="${i}" data-v="${k+1}" aria-label="${s}を${k+1}にする" aria-pressed="${k+1===stats[i]}"></button>`).join("")}</div><span class="num">${stats[i]}</span></div>`).join("");
+}
+const trait=()=>document.querySelector("[name=trait]:checked")?.value||"";
+const setTrait=v=>document.querySelectorAll("[name=trait]").forEach(r=>r.checked=r.value===v);
+const race=()=>document.querySelector("[name=race]:checked")?.value||"";
+const setRace=v=>document.querySelectorAll("[name=race]").forEach(r=>r.checked=r.value===v);
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify({stats,img,trait:trait(),race:race(),f:Object.fromEntries(fields.map(e=>[e.id,e.value]))}));return true}catch(e){return false}
+}
+try{
+ const s=JSON.parse(localStorage.getItem(KEY));
+ if(s){stats=s.stats;img=s.img||"";setTrait(s.trait);setRace(s.race);fields.forEach(e=>e.value=s.f[e.id]||"")}
+}catch(e){}
+draw();
+showImg();
+// 残りを超える分は入力できない。能力値が下がって超過した場合は、減らす操作だけできる
+ptsInputs().forEach(el=>{
+ let prev;
+ el.addEventListener("focus",()=>prev=Number(el.value)||0);
+ el.addEventListener("input",()=>{
+  if(el.value!==""){
+   const others=used()-(Number(el.value)||0);
+   const limit=Math.max(poolMax()-others,prev||0,0);
+   el.value=Math.min(Math.max(Math.floor(Number(el.value)),0),limit);
+  }
+  prev=Number(el.value)||0;
+  pool();
+ });
+});
+document.querySelector("main").addEventListener("input",e=>{if(e.target.type==="file")return;save();$("msg").textContent=""});
+$("rt").onclick=()=>{setTrait(TRAITS[d(5)]);save()};
+$("stats").onclick=e=>{
+ const b=e.target.closest("button");
+ if(!b)return;
+ const {s:i,v}=b.dataset;
+ stats[i]=Number(v);draw();save();
+ $("stats").querySelector(`[data-s="${i}"][data-v="${v}"]`).focus({preventScroll:true});
+};
+$("roll").onclick=()=>{stats=roll();draw();save()};
+let armed;
+$("reset").onclick=e=>{
+ const b=e.target;
+ if(!armed){b.textContent="もう一度押すと全て消去";armed=setTimeout(()=>{armed=0;b.textContent="新しいキャラクター"},3000);return}
+ clearTimeout(armed);armed=0;b.textContent="新しいキャラクター";
+ fields.forEach(f=>f.value="");img="";showImg();setTrait("");setRace("");stats=roll();draw();save();fit?.();$("msg").textContent="新しいシートを用意しました";
+};
+// セーブコード = 接頭辞 + base64(シートのJSON)。TRPG1はgzip圧縮あり、TRPG0は圧縮なし
+const through=async(bytes,stream)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function encode(withImg){
+ const data={stats,trait:trait(),race:race(),f:Object.fromEntries(fields.map(e=>[e.id,e.value])),img:withImg?img:""};
+ let bytes=new TextEncoder().encode(JSON.stringify(data)),head="TRPG0-";
+ if(window.CompressionStream){bytes=await through(bytes,new CompressionStream("gzip"));head="TRPG1-"}
+ let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));
+ return head+btoa(bin);
+}
+async function decode(code){
+ const m=code.replace(/\s/g,"").match(/^TRPG([01])-([A-Za-z0-9+\/]+=*)$/);
+ if(!m)throw 0;
+ let bytes=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0));
+ if(m[1]==="1")bytes=await through(bytes,new DecompressionStream("gzip"));
+ const d=JSON.parse(new TextDecoder().decode(bytes));
+ if(!(Array.isArray(d.stats)&&d.stats.length===3&&d.stats.every(n=>Number.isInteger(n)&&n>=1&&n<=7)&&d.f))throw 0;
+ return d;
+}
+let mode;
+function openDialog(m){
+ mode=m;
+ const saving=m==="save";
+ $("dtitle").textContent=saving?"セーブコード":"ロード";
+ $("dnote").textContent=saving?"このコードをメモ帳などに保管してください。ロードに貼り付けると復元できます。":"セーブコードを貼り付けてください。今のシートの内容は上書きされます。";
+ $("dgo").textContent=saving?"コードをコピー":"読み込む";
+ $("dimgRow").hidden=!saving||!img;$("dimg").checked=false;
+ $("code").readOnly=saving;$("code").value="";$("dmsg").textContent="";
+ $("dlg").showModal();
+ if(saving)refresh();else $("code").focus();
+}
+async function refresh(){
+ $("code").value=await encode($("dimg").checked);
+ $("dmsg").textContent=`${$("code").value.length.toLocaleString()}文字`;
+}
+$("saveBtn").onclick=()=>openDialog("save");
+$("loadBtn").onclick=()=>openDialog("load");
+$("dimg").onchange=refresh;
+$("dclose").onclick=()=>$("dlg").close();
+$("dgo").onclick=async()=>{
+ if(mode==="save"){
+  try{await navigator.clipboard.writeText($("code").value);$("dmsg").textContent="コピーしました"}
+  catch(e){$("code").select();$("dmsg").textContent="コードを選択しました。Ctrl+C でコピーしてください"}
+  return;
+ }
+ let data;
+ try{data=await decode($("code").value)}
+ catch(e){$("dmsg").textContent="読み込めませんでした。コードを最初から最後まで貼り付けてください";return}
+ stats=data.stats;
+ img=typeof data.img==="string"&&data.img.startsWith("data:image/")?data.img:"";
+ setTrait(data.trait);setRace(data.race);
+ fields.forEach(e=>e.value=String(data.f[e.id]??""));
+ draw();showImg();save();$("dlg").close();
+ $("msg").textContent="ロードしました";
+};
+const main=document.querySelector("main");
+// 画像は長辺600pxに縮小して、このブラウザ内にだけ保存する
+function load(f){
+ if(!f)return;
+ const url=URL.createObjectURL(f),i=new Image();
+ i.onload=()=>{
+  const k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));
+  c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+  img=c.toDataURL("image/webp",.85);URL.revokeObjectURL(url);showImg();
+  $("msg").textContent=save()?"画像を追加しました":"画像は表示できますが、保存はできませんでした";fit();
+ };
+ i.onerror=()=>{URL.revokeObjectURL(url);$("msg").textContent="この画像は読み込めません。PNGかJPEGを選んでください"};
+ i.src=url;
+}
+$("file").onchange=e=>{load(e.target.files[0]);e.target.value="";e.target.blur()};
+$("unpic").onclick=()=>{img="";showImg();save();fit()};
+addEventListener("dragover",e=>{e.preventDefault();$("drop").classList.add("over")});
+addEventListener("dragleave",()=>$("drop").classList.remove("over"));
+addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("over");load(e.dataTransfer.files[0])});
+function fit(){
+ const c=getComputedStyle(document.body);
+ const w=document.body.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);
+ const h=document.body.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom);
+ const k=Math.min(w/1280,h/750);
+ main.style.width=w/k+"px";main.style.height=h/k+"px";
+ main.style.transform=`scale(${k})`;
+}
+addEventListener("resize",fit);
+document.fonts?.ready.then(fit);
+fit();
+</script>
+
+</body></html>
