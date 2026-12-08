@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>TRPGキャラクターシート</title>
+<title>もちほっぺTRPG　キャラシ</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
@@ -57,6 +57,7 @@ button.main{background:var(--accent);color:var(--on)}
 .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #msg{font-size:12px;color:var(--sub);text-align:center;margin:0;min-height:1.4em}
 h2 label{font:inherit;color:inherit}
+#shotImg{display:block;max-width:100%;max-height:55vh;margin:8px auto 12px;border:2px solid var(--line);border-radius:12px}
 h2 small{font:500 11px var(--body);color:var(--sub);margin-left:8px}
 .races label:nth-child(1){--c:#ffe46b}.races label:nth-child(2){--c:#ff8a8a}.races label:nth-child(3){--c:#8fb4ff}.races label:nth-child(4){--c:#9fe39a}.races label:nth-child(5){--c:#ffb8d9}.races label:nth-child(6){--c:#c4c8cc}.races label:nth-child(7){--c:#cfacf5}.races label:nth-child(8){--c:#6f3fa8}
 .races{grid-template-columns:repeat(4,1fr);gap:5px}
@@ -112,7 +113,7 @@ main{position:absolute;top:8px;left:max(16px,env(safe-area-inset-left,0px));max-
 <circle cx="47" cy="50" r="4.5" fill="#6b4452"/><circle cx="83" cy="50" r="4.5" fill="#6b4452"/>
 <path d="M57 58q4 7 8 0q4 7 8 0" fill="none" stroke="#6b4452" stroke-width="3" stroke-linecap="round"/>
 </svg>
-<h1>キャラクターシート</h1>
+<h1>もちほっぺTRPG　キャラシ</h1>
 </header>
 <div class="cols">
 <div class="col" id="page0">
@@ -135,7 +136,7 @@ main{position:absolute;top:8px;left:max(16px,env(safe-area-inset-left,0px));max-
  <div class="vital"><b>不定領域</b><output id="indef"></output><small>最大SAN×0.8</small></div>
 </section>
 <section>
- <div class="actions"><button type="button" class="main" id="saveBtn">セーブコード発行</button><button type="button" id="loadBtn">ロード</button><button type="button" id="reset">新しいキャラクター</button></div>
+ <div class="actions"><button type="button" class="main" id="saveBtn">セーブコード発行</button><button type="button" id="loadBtn">ロード</button><button type="button" id="reset">新しいキャラクター</button><button type="button" id="shotBtn">画面を画像でコピー</button></div>
  <p id="msg" role="status"></p>
 </section>
 </div>
@@ -176,6 +177,13 @@ main{position:absolute;top:8px;left:max(16px,env(safe-area-inset-left,0px));max-
  <p id="dmsg" role="status"></p>
  <div class="actions"><button type="button" class="main" id="dgo"></button><button type="button" id="dclose">閉じる</button></div>
 </dialog>
+<dialog id="shotDlg" aria-labelledby="shotTitle">
+ <h2 id="shotTitle">画面の画像</h2>
+ <p id="shotMsg" role="status"></p>
+ <img id="shotImg" alt="キャラクターシート画面の画像">
+ <div class="actions"><button type="button" id="shotClose">閉じる</button></div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 <script>
 const RACES=["妖精","獣人","エルフ","精霊","幽霊","竜族","魔女","ミスティック"];
 const TRAITS=["純粋","狂気","冷静","憂鬱","活発"],STATS=["勇気","忍耐","知恵"],KEY="trpg-sheet";
@@ -342,6 +350,41 @@ function fit(){
  main.style.transform=`scale(${k})`;
 }
 addEventListener("resize",fit);
+// 編集画面(main)をPNGにする。画面上の拡大は外して撮り、解像度は倍率で合わせる
+async function capture(){
+ const k=main.getBoundingClientRect().width/main.offsetWidth;
+ const width=main.offsetWidth+32,height=main.offsetHeight+24;
+ // 空欄の案内文は入力内容と同じ色で写るため、撮影中だけ外す
+ const hints=[...main.querySelectorAll("[placeholder]")].map(e=>[e,e.placeholder]);
+ hints.forEach(([e])=>e.placeholder="");
+ let blob;
+ try{blob=await htmlToImage.toBlob(main,{
+  width,height,skipFonts:true,pixelRatio:Math.max(1,k*devicePixelRatio),
+  style:{transform:"none",position:"static",margin:"0",boxSizing:"border-box",width:width+"px",height:height+"px",padding:"12px 16px",backgroundImage:getComputedStyle(document.body).backgroundImage}
+ })}
+ finally{hints.forEach(([e,t])=>e.placeholder=t)}
+ if(!blob)throw 0;
+ return blob;
+}
+$("shotBtn").onclick=async()=>{
+ if(!window.htmlToImage){$("msg").textContent="画像化の部品を読み込めませんでした。ページを再読み込みしてください";return}
+ $("msg").textContent="";
+ const png=capture();
+ // クリップボードへの書き込みは、クリック直後に開始する必要がある
+ let copying;
+ try{copying=navigator.clipboard.write([new ClipboardItem({"image/png":png})])}catch(e){copying=Promise.reject(e)}
+ copying.catch(()=>{});
+ let blob;
+ try{blob=await png}catch(e){$("msg").textContent="画像を作れませんでした";return}
+ let copied=true;
+ try{await copying}catch(e){copied=false}
+ URL.revokeObjectURL($("shotImg").src);
+ $("shotImg").src=URL.createObjectURL(blob);
+ $("shotMsg").textContent=copied?"クリップボードにコピーしました。Ctrl+V で貼り付けられます。":"自動コピーできませんでした。下の画像を右クリックして「画像をコピー」を選んでください。";
+ $("msg").textContent="";
+ $("shotDlg").showModal();
+};
+$("shotClose").onclick=()=>$("shotDlg").close();
 document.fonts?.ready.then(fit);
 fit();
 </script>
