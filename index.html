@@ -43,7 +43,7 @@ textarea{resize:none}
 button{font:700 13px var(--body);border:2px solid var(--accent);border-radius:99px;background:var(--paper);color:var(--deep);padding:4px 14px;cursor:pointer;box-shadow:0 3px 0 var(--line);transition:transform .15s}
 button:active{transform:translateY(2px) scale(.97);box-shadow:0 1px 0 var(--line)}
 button.main{background:var(--accent);color:var(--on)}
-.stat{display:grid;grid-template-columns:2.6em 1fr 1.4em;align-items:center;gap:8px;padding:3px 0}
+.stat{display:grid;grid-template-columns:2.6em 1fr 3.4em;align-items:center;gap:8px;padding:3px 0}
 .stat:nth-child(1){--c:var(--s0)}.stat:nth-child(2){--c:var(--s1)}.stat:nth-child(3){--c:var(--s2)}
 .stat b{font:400 14px var(--head)}
 .pips{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -57,6 +57,8 @@ button.main{background:var(--accent);color:var(--on)}
 .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #msg{font-size:12px;color:var(--sub);text-align:center;margin:0;min-height:1.4em}
 h2 label{font:inherit;color:inherit}
+.num{white-space:nowrap}
+.num small{display:inline-block;width:2.4em;font:700 11px var(--body);color:var(--sub);text-align:left;margin-left:2px}
 #shotImg{display:block;max-width:100%;max-height:55vh;margin:8px auto 12px;border:2px solid var(--line);border-radius:12px}
 h2 small{font:500 11px var(--body);color:var(--sub);margin-left:8px}
 .races label:nth-child(1){--c:#ffe46b}.races label:nth-child(2){--c:#ff8a8a}.races label:nth-child(3){--c:#8fb4ff}.races label:nth-child(4){--c:#9fe39a}.races label:nth-child(5){--c:#ffb8d9}.races label:nth-child(6){--c:#c4c8cc}.races label:nth-child(7){--c:#cfacf5}.races label:nth-child(8){--c:#6f3fa8}
@@ -146,7 +148,7 @@ main{position:absolute;top:8px;left:max(16px,env(safe-area-inset-left,0px));max-
  <div class="traits" id="traits"></div>
 </section>
 <section>
- <h2>種族</h2>
+ <h2><span>種族<small id="raceMod"></small></span></h2>
  <div class="traits races" id="races"></div>
 </section>
 <section>
@@ -186,6 +188,8 @@ main{position:absolute;top:8px;left:max(16px,env(safe-area-inset-left,0px));max-
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 <script>
 const RACES=["妖精","獣人","エルフ","精霊","幽霊","竜族","魔女","ミスティック"];
+// 種族による能力値の補正 [勇気, 忍耐, 知恵]
+const MODS={"妖精":[2,0,-1],"獣人":[2,0,-1],"エルフ":[0,0,1],"精霊":[-1,1,1],"幽霊":[0,-1,2],"竜族":[1,-1,1],"魔女":[0,1,0],"ミスティック":[-1,2,0]};
 const TRAITS=["純粋","狂気","冷静","憂鬱","活発"],STATS=["勇気","忍耐","知恵"],KEY="trpg-sheet";
 const $=id=>document.getElementById(id);
 const d=n=>Math.floor(Math.random()*n);
@@ -204,12 +208,17 @@ function showImg(){
 }
 // stats は [勇気, 忍耐, 知恵] の順
 function vitals(){
- const [courage,endure,wisdom]=stats;
+ const [courage,endure,wisdom]=total();
  return {hp:endure*5,san:courage*5,mp:wisdom*5,indef:courage*5*4/5};
 }
+// stats は種族補正前の値。計算には補正後の total() を使う
+const signed=n=>n>0?"+"+n:String(n);
+const mods=()=>MODS[race()]||[0,0,0];
+// 補正でHPなどが0にならないよう、下限は1
+const total=()=>stats.map((n,i)=>Math.max(1,n+mods()[i]));
 // 技能値の合計上限 = (勇気+忍耐+知恵)×20
 const ptsInputs=()=>[...document.querySelectorAll(".pts")];
-const poolMax=()=>stats.reduce((a,b)=>a+b,0)*20;
+const poolMax=()=>total().reduce((a,b)=>a+b,0)*20;
 const used=()=>ptsInputs().reduce((a,e)=>a+(Number(e.value)||0),0);
 function pool(){
  const left=poolMax()-used();
@@ -221,7 +230,8 @@ function pool(){
 function draw(){
  Object.entries(vitals()).forEach(([id,n])=>$(id).textContent=n);
  pool();
- $("stats").innerHTML=STATS.map((s,i)=>`<div class="stat"><b>${s}</b><div class="pips" role="group" aria-label="${s}">${Array.from({length:7},(_,k)=>`<button type="button" class="${k<stats[i]?"on":""}" data-s="${i}" data-v="${k+1}" aria-label="${s}を${k+1}にする" aria-pressed="${k+1===stats[i]}"></button>`).join("")}</div><span class="num">${stats[i]}</span></div>`).join("");
+ $("raceMod").textContent=race()?STATS.map((n,i)=>mods()[i]?n+signed(mods()[i]):"").filter(Boolean).join("  "):"選ぶと能力値に補正";
+ $("stats").innerHTML=STATS.map((s,i)=>`<div class="stat"><b>${s}</b><div class="pips" role="group" aria-label="${s}">${Array.from({length:7},(_,k)=>`<button type="button" class="${k<stats[i]?"on":""}" data-s="${i}" data-v="${k+1}" aria-label="${s}を${k+1}にする" aria-pressed="${k+1===stats[i]}"></button>`).join("")}</div><span class="num">${total()[i]}<small>${mods()[i]?`(${signed(mods()[i])})`:""}</small></span></div>`).join("");
 }
 const trait=()=>document.querySelector("[name=trait]:checked")?.value||"";
 const setTrait=v=>document.querySelectorAll("[name=trait]").forEach(r=>r.checked=r.value===v);
@@ -259,6 +269,7 @@ $("stats").onclick=e=>{
  stats[i]=Number(v);draw();save();
  $("stats").querySelector(`[data-s="${i}"][data-v="${v}"]`).focus({preventScroll:true});
 };
+$("races").addEventListener("change",()=>draw());
 $("roll").onclick=()=>{stats=roll();draw();save()};
 let armed;
 $("reset").onclick=e=>{
